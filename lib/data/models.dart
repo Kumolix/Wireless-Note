@@ -240,11 +240,12 @@ class Board {
     List<Sticker>? stickers,
     List<Thread>? threads,
     Camera? camera,
+    bool clearColor = false,
   }) =>
       Board(
         id: id ?? this.id,
         name: name ?? this.name,
-        color: color ?? this.color,
+        color: clearColor ? null : (color ?? this.color),
         createdAt: createdAt,
         updatedAt: updatedAt ?? this.updatedAt,
         stickers: stickers ?? this.stickers,

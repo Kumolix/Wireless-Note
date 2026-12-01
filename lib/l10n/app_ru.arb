@@ -7,5 +7,29 @@
   "themeLight": "Светлая",
   "language": "Язык",
   "newBoard": "Новая доска",
-  "emptyBoards": "Досок пока нет. Нажми +, чтобы создать."
+  "emptyBoards": "Досок пока нет. Нажми +, чтобы создать.",
+  "defaultBoardName": "Доска",
+  "boardName": "Название доски",
+  "rename": "Переименовать",
+  "delete": "Удалить",
+  "color": "Цвет",
+  "colorDefault": "По умолчанию",
+  "export": "Экспорт",
+  "importBoard": "Импорт доски",
+  "cancel": "Отмена",
+  "save": "Сохранить",
+  "deleteBoardTitle": "Удалить доску?",
+  "deleteBoardBody": "Удалить «{name}»? Это нельзя отменить.",
+  "@deleteBoardBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exportLarge": "Доска весит больше 1 ГБ. Всё равно экспортировать?",
+  "exportAnyway": "Экспортировать",
+  "exportDone": "Доска экспортирована",
+  "exportFailed": "Не удалось экспортировать доску",
+  "importFailed": "Не удалось импортировать файл"
 }

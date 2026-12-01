@@ -7,5 +7,29 @@
   "themeLight": "Light",
   "language": "Language",
   "newBoard": "New board",
-  "emptyBoards": "No boards yet. Tap + to create one."
+  "emptyBoards": "No boards yet. Tap + to create one.",
+  "defaultBoardName": "Board",
+  "boardName": "Board name",
+  "rename": "Rename",
+  "delete": "Delete",
+  "color": "Color",
+  "colorDefault": "Default",
+  "export": "Export",
+  "importBoard": "Import board",
+  "cancel": "Cancel",
+  "save": "Save",
+  "deleteBoardTitle": "Delete board?",
+  "deleteBoardBody": "Delete \"{name}\"? This cannot be undone.",
+  "@deleteBoardBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exportLarge": "This board is larger than 1 GB. Export anyway?",
+  "exportAnyway": "Export",
+  "exportDone": "Board exported",
+  "exportFailed": "Could not export the board",
+  "importFailed": "Could not import the file"
 }
