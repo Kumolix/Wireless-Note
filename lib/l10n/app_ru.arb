@@ -1,0 +1,11 @@
+{
+  "@@locale": "ru",
+  "appTitle": "Wireless Note",
+  "settings": "Настройки",
+  "theme": "Тема",
+  "themeDark": "Тёмная",
+  "themeLight": "Светлая",
+  "language": "Язык",
+  "newBoard": "Новая доска",
+  "emptyBoards": "Досок пока нет. Нажми +, чтобы создать."
+}

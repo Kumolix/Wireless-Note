@@ -1,0 +1,11 @@
+{
+  "@@locale": "en",
+  "appTitle": "Wireless Note",
+  "settings": "Settings",
+  "theme": "Theme",
+  "themeDark": "Dark",
+  "themeLight": "Light",
+  "language": "Language",
+  "newBoard": "New board",
+  "emptyBoards": "No boards yet. Tap + to create one."
+}

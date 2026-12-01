@@ -1,0 +1,18 @@
+.dart_tool/
+.packages
+.flutter-plugins
+.flutter-plugins-dependencies
+build/
+pubspec.lock
+*.iml
+.idea/
+.vscode/
+.DS_Store
+
+# Generated localizations
+lib/l10n/app_localizations*.dart
+
+# Signing secrets must never be committed
+*.jks
+*.keystore
+key.properties
