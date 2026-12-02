@@ -42,6 +42,26 @@ jobs:
           grep -n "applicationId" "$f"
           grep -n "android:label" android/app/src/main/AndroidManifest.xml
 
+      # Some plugins are published compiled against an older SDK than their
+      # own dependencies require; compile every Android module against 36.
+      - name: Force compileSdk 36 for all modules
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/compile-sdk.gradle <<'EOF'
+          gradle.beforeProject { p ->
+            p.afterEvaluate {
+              def ext = p.extensions.findByName('android')
+              if (ext != null) {
+                try {
+                  ext.compileSdk = 36
+                } catch (Throwable e) {
+                  try { ext.compileSdkVersion(36) } catch (Throwable e2) { println "compileSdk override skipped for ${p.name}: ${e2}" }
+                }
+              }
+            }
+          }
+          EOF
+
       - run: flutter pub get
 
       - name: Build release APK
