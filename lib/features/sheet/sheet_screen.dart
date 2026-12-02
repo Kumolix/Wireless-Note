@@ -129,7 +129,7 @@ class _SheetScreenState extends ConsumerState<SheetScreen> {
       final h = w * image.height / image.width;
       image.dispose();
       final name = await repo.addAttachment(widget.boardId, File(path));
-      final y = (_scroll.hasClients ? _scroll.offset : 0) + 80;
+      final y = (_scroll.hasClients ? _scroll.offset : 0.0) + 80;
       final img = SheetImage(
         id: newId(),
         attachment: name,
