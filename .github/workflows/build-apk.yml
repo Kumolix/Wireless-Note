@@ -65,9 +65,9 @@ jobs:
       - run: flutter pub get
 
       - name: Build release APK
-        run: flutter build apk --release
+        run: flutter build apk --release --build-number=${{ github.run_number }}
 
-      - name: Sign with release key (if secrets are set)
+      - name: Sign APK (release key from secrets, otherwise the public test key)
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -77,20 +77,21 @@ jobs:
           set -e
           src=build/app/outputs/flutter-apk/app-release.apk
           mkdir -p dist
-          if [ -z "$KEYSTORE_BASE64" ]; then
-            echo "::warning::Release keystore secrets are not set - APK is signed with the DEBUG key (fine for testing, not for distribution)."
-            cp "$src" dist/Wireless-Note-debugsigned.apk
-            exit 0
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            ks="$RUNNER_TEMP/release.jks"; alias="$KEY_ALIAS"
+            export STOREPASS="$KEYSTORE_PASSWORD" KEYPASS="$KEY_PASSWORD"
+            out=dist/Wireless-Note.apk
+          else
+            echo "::warning::Release keystore secrets are not set - signing with the public TEST key (updates over previous test builds work; not for distribution)."
+            ks=tools/test-signing.p12; alias=wn-test
+            export STOREPASS=wirelessnote-test KEYPASS=wirelessnote-test
+            out=dist/Wireless-Note-testkey.apk
           fi
-          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
           apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
-          "$apksigner" sign \
-            --ks "$RUNNER_TEMP/release.jks" \
-            --ks-key-alias "$KEY_ALIAS" \
-            --ks-pass env:KEYSTORE_PASSWORD \
-            --key-pass env:KEY_PASSWORD \
-            --out dist/Wireless-Note.apk "$src"
-          "$apksigner" verify --print-certs dist/Wireless-Note.apk | head -3
+          "$apksigner" sign --ks "$ks" --ks-key-alias "$alias" \
+            --ks-pass env:STOREPASS --key-pass env:KEYPASS --out "$out" "$src"
+          "$apksigner" verify --print-certs "$out" | head -3
           rm -f "$RUNNER_TEMP/release.jks"
 
       - uses: actions/upload-artifact@v4
