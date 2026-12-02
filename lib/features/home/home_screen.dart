@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/routes.dart';
+import '../../core/app_logo.dart';
 import '../../core/color_dialog.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
@@ -33,16 +34,20 @@ class HomeScreen extends ConsumerWidget {
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
+            const AppLogo(size: 30),
+            const SizedBox(width: 10),
             Text(l10n.appTitle),
-            const SizedBox(width: 4),
-            IconButton(
-              tooltip: l10n.settings,
-              icon: const Icon(Icons.settings_outlined),
-              onPressed: () =>
-                  Navigator.of(context).push(wnRoute(const SettingsScreen())),
-            ),
           ],
         ),
+        actions: [
+          IconButton(
+            tooltip: l10n.settings,
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () =>
+                Navigator.of(context).push(wnRoute(const SettingsScreen())),
+          ),
+          const SizedBox(width: 8),
+        ],
       ),
       body: GestureDetector(
         behavior: HitTestBehavior.opaque,
