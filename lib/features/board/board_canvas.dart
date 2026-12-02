@@ -224,6 +224,12 @@ class BoardCanvasState extends ConsumerState<BoardCanvas>
     return const _HitNone();
   }
 
+  String? _hitStickerId(_Hit h) => switch (h) {
+        _HitSticker(:final id) => id,
+        _HitFileButton(:final id) => id,
+        _ => null,
+      };
+
   Sticker? _sticker(String id) =>
       widget.editor.board.stickers.where((s) => s.id == id).firstOrNull;
 
@@ -346,14 +352,17 @@ class BoardCanvasState extends ConsumerState<BoardCanvas>
       _startW = s.w;
       _startPointerWorld = downWorld;
       _ed.beginGesture();
-    } else if (h is _HitSticker && ed.editMode && ed.selectedSticker == h.id) {
-      final s = _sticker(h.id);
+    } else if ((h is _HitSticker || h is _HitFileButton) &&
+        ed.selectedSticker == _hitStickerId(h)) {
+      // A selected card can be dragged in any mode (no edit mode needed).
+      final id = _hitStickerId(h)!;
+      final s = _sticker(id);
       if (s == null) {
         _drag = _Drag.pan;
         return;
       }
       _drag = _Drag.move;
-      _dragId = h.id;
+      _dragId = id;
       _grab = downWorld - Offset(s.x, s.y);
       _ed.beginGesture();
     } else {
