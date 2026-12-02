@@ -8,10 +8,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/color_dialog.dart';
 import '../../core/constants.dart';
 import '../../core/routes.dart';
+import '../../core/settings.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
 import '../settings/settings_screen.dart';
+import '../sheet/sheet_screen.dart';
 import 'board_canvas.dart';
 import 'editor.dart';
 import 'file_download.dart';
@@ -110,6 +112,8 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final async = ref.watch(boardEditorProvider(widget.boardId));
+    final onboardingDone =
+        ref.watch(settingsProvider.select((s) => s.onboardingDone));
 
     return PopScope(
       canPop: false,
@@ -171,18 +175,31 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
                 ),
               ),
               Positioned(
-                left: 0,
-                right: 0,
+                left: 16,
+                right: 16,
                 bottom: 88,
-                child: _ContextPanel(
-                  ed: ed,
-                  onOpenSheet: (s) => _openSheet(s),
-                  onText: _editText,
-                  onColor: _pickStickerColor,
-                  onPhoto: (s) => _pickPhoto(forSticker: s.id),
-                  onDeleteSticker: (s) => _ed.deleteSticker(s.id),
-                  onThreadColor: _pickThreadColor,
-                  onDeleteThread: (t) => _ed.deleteThread(t.id),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (!onboardingDone)
+                      _OnboardingHint(
+                        text: l10n.onboardingHint,
+                        onClose: () => ref
+                            .read(settingsProvider.notifier)
+                            .dismissOnboarding(),
+                      ),
+                    if (!onboardingDone) const SizedBox(height: 8),
+                    _ContextPanel(
+                      ed: ed,
+                      onOpenSheet: (s) => _openSheet(s),
+                      onText: _editText,
+                      onColor: _pickStickerColor,
+                      onPhoto: (s) => _pickPhoto(forSticker: s.id),
+                      onDeleteSticker: (s) => _ed.deleteSticker(s.id),
+                      onThreadColor: _pickThreadColor,
+                      onDeleteThread: (t) => _ed.deleteThread(t.id),
+                    ),
+                  ],
                 ),
               ),
               Positioned(
@@ -206,8 +223,19 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
     );
   }
 
-  // Wired to the sheet screen in the next commit.
-  void _openSheet(Sticker s) {}
+  Future<void> _openSheet(Sticker s) async {
+    final sheetId = await _ed.ensureSheet(s.id);
+    if (!mounted) return;
+    await Navigator.of(context).push(
+      wnRoute(
+        SheetScreen(
+          boardId: widget.boardId,
+          sheetId: sheetId,
+          title: s.title,
+        ),
+      ),
+    );
+  }
 }
 
 class _BottomBar extends StatelessWidget {
@@ -515,6 +543,45 @@ class _TextDialogState extends State<_TextDialog> {
           child: Text(l10n.save),
         ),
       ],
+    );
+  }
+}
+
+/// One-time dismissible hint shown at the bottom of the first board.
+class _OnboardingHint extends StatelessWidget {
+  const _OnboardingHint({required this.text, required this.onClose});
+
+  final String text;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 520),
+      child: Material(
+        elevation: 2,
+        color: scheme.inverseSurface,
+        borderRadius: BorderRadius.circular(14),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 8, 4, 8),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  text,
+                  style: TextStyle(color: scheme.onInverseSurface, fontSize: 13),
+                ),
+              ),
+              IconButton(
+                visualDensity: VisualDensity.compact,
+                icon: Icon(Icons.close, size: 18, color: scheme.onInverseSurface),
+                onPressed: onClose,
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
