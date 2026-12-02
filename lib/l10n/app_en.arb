@@ -31,5 +31,20 @@
   "exportAnyway": "Export",
   "exportDone": "Board exported",
   "exportFailed": "Could not export the board",
-  "importFailed": "Could not import the file"
+  "importFailed": "Could not import the file",
+  "edit": "Edit",
+  "editText": "Text",
+  "addCard": "New card",
+  "addPhoto": "Photo",
+  "addFile": "File",
+  "undo": "Undo",
+  "redo": "Redo",
+  "titleHint": "Title",
+  "bodyHint": "Text",
+  "editModeTooltip": "Edit mode",
+  "download": "Download",
+  "downloaded": "Downloaded",
+  "downloadFailed": "Could not save the file",
+  "openSettings": "Settings",
+  "photoFailed": "Could not add the photo"
 }

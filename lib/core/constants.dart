@@ -21,6 +21,16 @@ class WnLimits {
   static const int bodyMaxChars = 150;
   static const double stickerAspect = 16 / 9;
 
+  /// Card size in world units (16:9); cards scale uniformly when resized.
+  static const double stickerW = 240;
+  static const double stickerH = 135;
+  static const double minStickerW = 180;
+  static const double maxStickerW = 480;
+  static const double fileCardSize = 160;
+
+  static const double minZoom = 0.15;
+  static const double maxZoom = 3.0;
+
   /// Photos larger than this (either side, px) create a sheet.
   static const int photoSheetThreshold = 512;
 }

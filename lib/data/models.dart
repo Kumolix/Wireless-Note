@@ -70,11 +70,17 @@ class Thread {
   /// ARGB value; null = theme default.
   final int? color;
 
-  Thread copyWith({ThreadEnd? from, ThreadEnd? to, int? color}) => Thread(
+  Thread copyWith({
+    ThreadEnd? from,
+    ThreadEnd? to,
+    int? color,
+    bool clearColor = false,
+  }) =>
+      Thread(
         id: id,
         from: from ?? this.from,
         to: to ?? this.to,
-        color: color ?? this.color,
+        color: clearColor ? null : (color ?? this.color),
       );
 
   Map<String, dynamic> toJson() => {
@@ -141,6 +147,7 @@ class Sticker {
     String? sheetId,
     String? previewAttachment,
     bool? downloaded,
+    bool clearColor = false,
   }) =>
       Sticker(
         id: id,
@@ -151,7 +158,7 @@ class Sticker {
         h: h ?? this.h,
         title: title ?? this.title,
         body: body ?? this.body,
-        color: color ?? this.color,
+        color: clearColor ? null : (color ?? this.color),
         sheetId: sheetId ?? this.sheetId,
         previewAttachment: previewAttachment ?? this.previewAttachment,
         fileAttachment: fileAttachment,

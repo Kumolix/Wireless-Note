@@ -31,5 +31,20 @@
   "exportAnyway": "Экспортировать",
   "exportDone": "Доска экспортирована",
   "exportFailed": "Не удалось экспортировать доску",
-  "importFailed": "Не удалось импортировать файл"
+  "importFailed": "Не удалось импортировать файл",
+  "edit": "Редактировать",
+  "editText": "Текст",
+  "addCard": "Новая карточка",
+  "addPhoto": "Фото",
+  "addFile": "Файл",
+  "undo": "Отменить",
+  "redo": "Повторить",
+  "titleHint": "Заголовок",
+  "bodyHint": "Текст",
+  "editModeTooltip": "Режим редактирования",
+  "download": "Скачать",
+  "downloaded": "Скачано",
+  "downloadFailed": "Не удалось сохранить файл",
+  "openSettings": "Настройки",
+  "photoFailed": "Не удалось добавить фото"
 }

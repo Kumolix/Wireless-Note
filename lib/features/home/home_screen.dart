@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/routes.dart';
-import '../../core/theme.dart';
+import '../../core/color_dialog.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../board/board_screen.dart';
@@ -14,11 +14,6 @@ import 'boards_controller.dart';
 enum _BoardAction { rename, color, export, delete }
 
 enum _EmptyAction { create, import }
-
-class _ColorChoice {
-  const _ColorChoice(this.value);
-  final int? value;
-}
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -133,10 +128,7 @@ class HomeScreen extends ConsumerWidget {
           await controller.rename(board.id, name.trim());
         }
       case _BoardAction.color:
-        final choice = await showDialog<_ColorChoice>(
-          context: context,
-          builder: (_) => _ColorDialog(current: board.color),
-        );
+        final choice = await pickColor(context, ref, current: board.color);
         if (choice != null) await controller.setColor(board.id, choice.value);
       case _BoardAction.export:
         await exportBoardFlow(context, ref, board);
@@ -248,60 +240,6 @@ class _NameDialogState extends State<_NameDialog> {
         TextButton(
           onPressed: () => Navigator.pop(context, _controller.text),
           child: Text(l10n.save),
-        ),
-      ],
-    );
-  }
-}
-
-class _ColorDialog extends StatelessWidget {
-  const _ColorDialog({required this.current});
-
-  final int? current;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final wn = context.wn;
-    // Base colors; user-defined colors join in the settings commit.
-    final options = <(String, int?, Color)>[
-      (l10n.colorDefault, null, wn.card),
-      ('1', wn.card.toARGB32(), wn.card),
-      ('2', wn.cardAlt.toARGB32(), wn.cardAlt),
-    ];
-    return AlertDialog(
-      title: Text(l10n.color),
-      content: Wrap(
-        spacing: 12,
-        runSpacing: 12,
-        children: [
-          for (final (label, value, color) in options)
-            Tooltip(
-              message: label,
-              child: GestureDetector(
-                onTap: () => Navigator.pop(context, _ColorChoice(value)),
-                child: Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: color,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: current == value
-                          ? Theme.of(context).colorScheme.primary
-                          : Theme.of(context).dividerColor,
-                      width: current == value ? 3 : 1,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(l10n.cancel),
         ),
       ],
     );
