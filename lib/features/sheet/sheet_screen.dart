@@ -184,20 +184,10 @@ class _SheetScreenState extends ConsumerState<SheetScreen> {
                 children: [
                   QuillSimpleToolbar(
                     controller: _controller!,
-                    configurations: QuillSimpleToolbarConfigurations(
+                    config: const QuillSimpleToolbarConfig(
                       multiRowsDisplay: false,
                       showFontFamily: false,
                       showFontSize: true,
-                      fontSizesValues: const {
-                        '10': '10',
-                        '12': '12',
-                        '14': '14',
-                        '16': '16',
-                        '20': '20',
-                        '24': '24',
-                        '32': '32',
-                        '48': '48',
-                      },
                       showBoldButton: true,
                       showItalicButton: true,
                       showUnderLineButton: true,
@@ -213,6 +203,10 @@ class _SheetScreenState extends ConsumerState<SheetScreen> {
                       showColorButton: false,
                       showBackgroundColorButton: false,
                       showAlignmentButtons: false,
+                      showLeftAlignment: false,
+                      showCenterAlignment: false,
+                      showRightAlignment: false,
+                      showJustifyAlignment: false,
                       showHeaderStyle: false,
                       showCodeBlock: false,
                       showQuote: false,
@@ -222,6 +216,20 @@ class _SheetScreenState extends ConsumerState<SheetScreen> {
                       showSmallButton: false,
                       showDirection: false,
                       showSearchButton: false,
+                      buttonOptions: QuillSimpleToolbarButtonOptions(
+                        fontSize: QuillToolbarFontSizeButtonOptions(
+                          items: {
+                            '10': '10',
+                            '12': '12',
+                            '14': '14',
+                            '16': '16',
+                            '20': '20',
+                            '24': '24',
+                            '32': '32',
+                            '48': '48',
+                          },
+                        ),
+                      ),
                     ),
                   ),
                   Expanded(
@@ -258,7 +266,7 @@ class _SheetScreenState extends ConsumerState<SheetScreen> {
                                 controller: _controller!,
                                 focusNode: _focus,
                                 scrollController: _scroll,
-                                configurations: QuillEditorConfigurations(
+                                config: QuillEditorConfig(
                                   padding: const EdgeInsets.fromLTRB(28, 28, 28, 120),
                                   expands: true,
                                   autoFocus: false,
