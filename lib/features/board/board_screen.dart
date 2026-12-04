@@ -114,6 +114,9 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
     final async = ref.watch(boardEditorProvider(widget.boardId));
     final onboardingDone =
         ref.watch(settingsProvider.select((s) => s.onboardingDone));
+    // System navigation bar height; the + button on the home screen gets the
+    // same inset from Scaffold, so both buttons sit at the same height.
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
 
     return PopScope(
       canPop: false,
@@ -177,7 +180,7 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
               Positioned(
                 left: 16,
                 right: 16,
-                bottom: 88,
+                bottom: 88 + bottomInset,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -205,7 +208,7 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
               Positioned(
                 left: 16,
                 right: 16,
-                bottom: 16,
+                bottom: 16 + bottomInset,
                 child: _BottomBar(
                   ed: ed,
                   onToggle: () => _ed.setEditMode(!ed.editMode),

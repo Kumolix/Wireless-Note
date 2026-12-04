@@ -184,7 +184,12 @@ class _Grid extends StatelessWidget {
         final aspect = (cellW / cellH).clamp(0.6, 3.0);
         return GridView.builder(
           // Extra bottom padding keeps the last row clear of the + button.
-          padding: const EdgeInsets.fromLTRB(pad, pad, pad, pad + 72),
+          padding: EdgeInsets.fromLTRB(
+            pad,
+            pad,
+            pad,
+            pad + 72 + MediaQuery.paddingOf(context).bottom,
+          ),
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: cols,
             mainAxisSpacing: gap,
