@@ -1,0 +1,58 @@
+name: Build Windows
+
+# Runs on every push to the `windows` branch and on manual dispatch.
+# Produces a downloadable workflow artifact only — it never creates a GitHub Release.
+on:
+  push:
+    branches: [windows]
+  workflow_dispatch:
+
+concurrency:
+  group: build-windows
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      # The Windows platform folder is generated here so it always matches the Flutter SDK.
+      - name: Generate Windows project
+        run: flutter create --platforms=windows --org com.wirelessnote --project-name wireless_note --no-pub .
+
+      - name: Window title
+        shell: bash
+        run: |
+          set -e
+          sed -i 's/L"wireless_note"/L"Wireless Note"/' windows/runner/main.cpp
+          grep -n 'Wireless Note' windows/runner/main.cpp
+
+      - run: flutter pub get
+
+      - name: Build release
+        run: flutter build windows --release --build-number=${{ github.run_number }}
+
+      - name: Build installer (Inno Setup)
+        shell: pwsh
+        run: |
+          $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+          }
+          & $iscc "/DMyAppVersion=0.1.0.${{ github.run_number }}" installer\wireless_note.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed with exit code $LASTEXITCODE" }
+          Get-Item dist\Wireless-Note-Setup.exe | Format-List Name, Length
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wireless-note-windows
+          path: dist/Wireless-Note-Setup.exe
+          if-no-files-found: error
+          retention-days: 30
