@@ -1,0 +1,194 @@
+name: Release
+
+# Manual only: builds the Android APK (from branch `apk`) and the Windows installer
+# (from branch `windows`) and publishes both in one GitHub Release.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version without 'v', e.g. 0.1.0 (the tag will be v0.1.0)"
+        required: true
+        default: "0.1.0"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check version format
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Version must look like 1.2.3"; exit 1; }
+
+  apk:
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: apk
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generate Android project
+        run: flutter create --platforms=android --org com.wirelessnote --project-name wireless_note --no-pub .
+
+      - name: Set application id and label
+        run: |
+          set -e
+          f=$(ls android/app/build.gradle.kts android/app/build.gradle 2>/dev/null | head -1)
+          sed -E -i 's/(applicationId[[:space:]]*=?[[:space:]]*)"[^"]+"/\1"com.wirelessnote.app"/' "$f"
+          sed -i 's/android:label="[^"]*"/android:label="Wireless Note"/' android/app/src/main/AndroidManifest.xml
+
+      - name: Force compileSdk 36 for all modules
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/compile-sdk.gradle <<'EOF'
+          gradle.beforeProject { p ->
+            p.afterEvaluate {
+              def ext = p.extensions.findByName('android')
+              if (ext != null) {
+                try {
+                  ext.compileSdk = 36
+                } catch (Throwable e) {
+                  try { ext.compileSdkVersion(36) } catch (Throwable e2) { println "compileSdk override skipped for ${p.name}: ${e2}" }
+                }
+              }
+            }
+          }
+          EOF
+
+      - run: flutter pub get
+
+      - name: Build release APK
+        env:
+          VERSION: ${{ inputs.version }}
+        run: flutter build apk --release --build-name="$VERSION" --build-number=$(( $(date +%s) / 60 ))
+
+      - name: Sign APK with the release key
+        env:
+          VERSION: ${{ inputs.version }}
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -e
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::Release keystore secrets are not set; refusing to publish a release signed with a test key."
+            exit 1
+          fi
+          mkdir -p dist
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          export STOREPASS="$KEYSTORE_PASSWORD" KEYPASS="$KEY_PASSWORD"
+          out="dist/Wireless-Note-v$VERSION.apk"
+          apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$apksigner" sign --ks "$RUNNER_TEMP/release.jks" --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:STOREPASS --key-pass env:KEYPASS --out "$out" build/app/outputs/flutter-apk/app-release.apk
+          "$apksigner" verify --print-certs "$out" | head -3
+          rm -f "$RUNNER_TEMP/release.jks"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-apk
+          path: dist/*.apk
+          if-no-files-found: error
+          retention-days: 7
+
+  windows:
+    needs: validate
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: windows
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generate Windows project
+        run: flutter create --platforms=windows --org com.wirelessnote --project-name wireless_note --no-pub .
+
+      - name: Window title
+        shell: bash
+        run: sed -i 's/L"wireless_note"/L"Wireless Note"/' windows/runner/main.cpp
+
+      - run: flutter pub get
+
+      - name: Build release
+        shell: bash
+        env:
+          VERSION: ${{ inputs.version }}
+        run: flutter build windows --release --build-name="$VERSION" --build-number=${{ github.run_number }}
+
+      - name: Build installer (Inno Setup)
+        shell: pwsh
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          & $iscc "/DMyAppVersion=$env:VERSION" installer\wireless_note.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed with exit code $LASTEXITCODE" }
+          Move-Item dist\Wireless-Note-Setup.exe "dist\Wireless-Note-v$env:VERSION-Setup.exe"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-windows
+          path: dist/*-Setup.exe
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: [apk, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: release-*
+          path: dist
+          merge-multiple: true
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -e
+          ls -la dist
+          cat > notes.md <<'NOTES'
+          ## Wireless Note v__V__
+
+          Приложение-холст для связанных заметок: доски с карточками и нитями, листы с форматированием, фото и файлами, экспорт и импорт досок.
+
+          **Android:** `Wireless-Note-v__V__.apk`. Если приложение уже установлено с тем же ключом подписи, новая версия ставится поверх без удаления.
+
+          **Windows:** `Wireless-Note-v__V__-Setup.exe`. Установка без прав администратора, новая версия ставится поверх старой. Файл не подписан сертификатом издателя, поэтому SmartScreen может показать «Неизвестный издатель»: «Подробнее» → «Выполнить в любом случае».
+          NOTES
+          sed -i "s/__V__/$VERSION/g; s/^          //" notes.md
+          gh release create "v$VERSION" dist/*.apk dist/*-Setup.exe \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Wireless Note v$VERSION" \
+            --notes-file notes.md
